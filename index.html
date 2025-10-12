@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow Video Gen - AI Video Creator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --white-bg: #ffffff;
+            --accent-gradient: linear-gradient(135deg, #6b48ff, #00ddeb);
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-color: #333;
+            --button-bg: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            --whatsapp-bg: linear-gradient(45deg, #25D366, #128C7E);
+            --telegram-bg: linear-gradient(45deg, #0088cc, #00aacc);
+        }
+        body {
+            background: var(--white-bg);
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        .container { max-width: 900px; }
+        .card, .about-card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover, .about-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .btn-gen, .btn-download {
+            background: var(--button-bg);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .btn-gen:hover, .btn-download:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+        .video-player {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #fff;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .social-btn i { margin-right: 10px; }
+        .whatsapp-btn { background: var(--whatsapp-bg); }
+        .telegram-btn { background: var(--telegram-bg); }
+        .social-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .footer {
+            background: var(--accent-gradient);
+            color: #fff;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .theme-dark {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+        .theme-dark .text-muted { color: rgba(255,255,255,0.7) !important; }
+        .header-title, .card, .about-card, .social-btn { animation: fadeInUp 1s ease; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .about-section { padding: 40px 0; }
+        @media (max-width: 768px) {
+            .card, .about-card { padding: 1.5rem; }
+            .video-player { width: 100%; }
+            .btn-gen, .btn-download, .social-btn { padding: 12px 20px; font-size: 14px; }
+            .header-title { font-size: 2rem; }
+            .footer, .about-card .text-end { text-align: center !important; margin-top: 15px; }
+            .social-btn { margin: 5px; }
+        }
+        @media (max-width: 576px) {
+            .container { padding: 0 15px; }
+            .header-title { font-size: 1.8rem; }
+            .lead { font-size: 0.9rem; }
+            .social-btn { display: block; margin: 10px auto; width: fit-content; }
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle">
+        <button class="btn btn-outline-dark rounded-circle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-12">
+                <h1 class="header-title display-4 fw-bold">Shadow Video Gen</h1>
+                <p class="lead text-muted">Pioneering AI Creativity with <a href="#about" class="text-primary">Shadow Innovations</a></p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="card">
+                    <form method="POST" id="genForm">
+                        <div class="mb-4">
+                            <label for="prompt" class="form-label fw-bold">Your Video Prompt</label>
+                            <textarea class="form-control" id="prompt" name="prompt" rows="4" placeholder="e.g., A cute cat dancing in a neon city" required></textarea>
+                                                    </div>
+                        <button type="submit" class="btn btn-gen w-100 text-white"><i class="fas fa-magic me-2"></i>Generate Video</button>
+                    </form>
+
+                                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="about-section" id="about">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-10 col-lg-8">
+                    <div class="about-card">
+                        <h2 class="fw-bold mb-4">About Shadow Innovations</h2>
+                        <p class="lead text-muted">
+                            Shadow Innovations is a visionary technology collective committed to revolutionizing creativity through artificial intelligence. We build cutting-edge AI tools, like our video generation platform, to empower creators worldwide to transform their ideas into stunning realities.
+                        </p>
+                        <p class="text-muted">
+                            Our mission is to make AI accessible, intuitive, and inspiring, enabling artists, dreamers, and innovators to craft extraordinary experiences. At Shadow Innovations, we’re shaping the future of creativity with technology that amplifies human potential.
+                        </p>
+                        <h4 class="fw-bold mt-4">Our Vision</h4>
+                        <p class="text-muted">
+                            To lead the global AI revolution by delivering ethical, high-quality solutions that spark imagination and foster a connected community of creators.
+                        </p>
+                        <h4 class="fw-bold mt-4">Join Our Community</h4>
+                        <div class="text-center">
+                            <a href="https://whatsapp.com/channel/0029ValH0yv6GcG8pM6AN432" class="social-btn whatsapp-btn" target="_blank">
+                                <i class="fab fa-whatsapp"></i>Join WhatsApp Channel
+                            </a>
+                            <a href="https://t.me/shadowinnovations" class="social-btn telegram-btn" target="_blank">
+                                <i class="fab fa-telegram"></i>Join Telegram Channel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-start text-white">
+                    <p class="mb-0 fw-bold">Developed by <a href="#about" class="text-warning">Shadow Innovations</a> &copy; 2025</p>
+                </div>
+                <div class="col-md-6 text-end text-white">
+                    <a href="https://whatsapp.com/channel/0029ValH0yv6GcG8pM6AN432" class="social-btn whatsapp-btn" target="_blank">
+                        <i class="fab fa-whatsapp"></i>WhatsApp
+                    </a>
+                    <a href="https://t.me/shadowinnovations" class="social-btn telegram-btn" target="_blank">
+                        <i class="fab fa-telegram"></i>Telegram
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            document.body.classList.toggle('theme-dark');
+            const icon = document.querySelector('.theme-toggle i');
+            icon.classList.toggle('fa-moon');
+            icon.classList.toggle('fa-sun');
+            const btn = document.querySelector('.theme-toggle button');
+            btn.classList.toggle('btn-outline-dark');
+            btn.classList.toggle('btn-outline-light');
+        }
+
+        // Form submission feedback
+        document.getElementById('genForm').addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+        });
+
+        // Animate elements on load
+        document.querySelectorAll('.card, .about-card, .footer, .social-btn').forEach(el => {
+            el.style.opacity = 0;
+            setTimeout(() => {
+                el.style.transition = 'opacity 1s ease, transform 0.5s ease';
+                el.style.opacity = 1;
+                el.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
